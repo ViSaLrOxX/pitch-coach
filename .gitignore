@@ -1,0 +1,4 @@
+__pycache__/
+*.wav
+*.m4a
+whisper.cpp/
