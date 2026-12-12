@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {blank,intSetting,countWords,budget,clock,cueCards,outline,decode,takesCsv,comparison,lapTimes,csvCell,checklist,slideList,slidesText} from '../report/studio-logic.mjs';
+const take={id:'take-1',seconds:165.5,target:180,title:'Practice',note:'Less text',feeling:'Comfortable',date:'2026-12-12T01:02:03.000Z',laps:[20,40]};
+test('Unicode words, apostrophes and hyphenated terms',()=>assert.equal(countWords('Hola, été. Don’t omit pre-demo. 漢字'),6));
+test('budget shows clear overrun and zero script',()=>{assert.deepEqual(budget('',120,90),{words:0,estimate:0,cap:180,left:180});assert.equal(budget('one two three',60,2).left,-1);});
+test('duration formatting',()=>{assert.equal(clock(60.9),'1:00');assert.equal(clock(-1),'0:00');});
+test('cue cards skip empty entries and preserve order',()=>assert.deepEqual(cueCards({ask:' Try it ',hook:' One line ',evidence:'   '}),[{name:'Hook',text:'One line'},{name:'Ask',text:'Try it'}]));
+test('outline has title and no empty sections',()=>assert.equal(outline({title:'Test',problem:'Scheduling'}),'Test\n====\n\nProblem\nScheduling\n'));
+test('numeric preferences fallback without treating an empty field as zero',()=>{assert.equal(intSetting('lead',''),3);assert.equal(intSetting('lead',0),0);assert.equal(intSetting('rate','400'),135);});
+test('backup round trip including take details',()=>{const draft={...blank(),form:{title:'Practice'},settings:{rate:120},takes:[take],questions:[{id:'one',question:'Why?',answer:'Because.'}]};assert.deepEqual(decode(JSON.parse(JSON.stringify(draft))),draft);});
+test('backup rejects duplicates and marks outside the take',()=>{for(const takes of [[take,take],[{...take,laps:[300]}],[{...take,laps:[20,19]}]])assert.throws(()=>decode({...blank(),takes}));});
+test('backup rejects invalid version, oversized collections and settings',()=>{for(const bad of [{...blank(),version:2},{...blank(),settings:{rate:'135'}},{...blank(),questions:Array(201).fill(null)}])assert.throws(()=>decode(bad));});
+test('CSV escapes commas, quotes and spreadsheet formulas',()=>{assert.equal(csvCell('=x'),`"'=x"`);assert.equal(csvCell('Hi, "there"'),'"Hi, ""there"""');assert.ok(takesCsv([take]).includes('"20; 40"'));});
+test('take comparison uses the take’s selected target',()=>assert.equal(comparison(take,{...take,seconds:175.5,target:170}),'10 seconds longer on the later take.\nEarlier: 15 seconds under target. Later: 6 seconds over target.'));
+test('lap splits are calculated from cumulative marks',()=>assert.deepEqual(lapTimes([3,4.5,12]),[{at:3,length:3},{at:4.5,length:1.5},{at:12,length:7.5}]));
+test('demo readiness preserves selected checks in backup',()=>{assert.deepEqual(decode({...blank(),checked:[1,3]}).checked,[1,3]);assert.throws(()=>decode({...blank(),checked:[2,2]}));assert.match(checklist([1]),/\[x\] Show the app doing one real task/);});
+test('slide run trims empty titles and exports handoff timestamps',()=>{assert.deepEqual(slideList('Hello\r\n \n Demo '),['Hello','Demo']);assert.match(slidesText(['Hello','Demo'],[{name:'Demo',at:65}]),/1:05 · Demo/);});
