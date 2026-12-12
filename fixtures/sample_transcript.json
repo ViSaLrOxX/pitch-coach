@@ -1,0 +1,116 @@
+{
+  "duration_seconds": 178.0,
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 5.0,
+      "text": "Hi everyone, um, my name is Robin and this is BinDay."
+    },
+    {
+      "start": 5.0,
+      "end": 11.5,
+      "text": "So, like, every week I forget which bin goes out, and, um, my street ends up with overflowing bins."
+    },
+    {
+      "start": 11.5,
+      "end": 18.0,
+      "text": "You know, councils publish the schedule online but, uh, nobody checks a PDF every Tuesday night."
+    },
+    {
+      "start": 18.0,
+      "end": 26.5,
+      "text": "BinDay is, basically, a tiny app that tells you which bin to put out and when."
+    },
+    {
+      "start": 26.5,
+      "end": 34.0,
+      "text": "You type your postcode once, and, like, it sends one notification the evening before collection."
+    },
+    {
+      "start": 34.0,
+      "end": 42.0,
+      "text": "Um, so the problem is simple: missed collections, smelly kitchens, and confused housemates."
+    },
+    {
+      "start": 42.0,
+      "end": 50.5,
+      "text": "In our survey of forty students, you know, thirty one said they had missed a bin day in the last month."
+    },
+    {
+      "start": 50.5,
+      "end": 58.0,
+      "text": "And, uh, councils spend real money on complaints and repeat collections."
+    },
+    {
+      "start": 58.0,
+      "end": 66.5,
+      "text": "So how does it work? Basically, we scrape the council schedule once and cache it."
+    },
+    {
+      "start": 66.5,
+      "end": 74.0,
+      "text": "The app is, like, a single page: your next bin, the date, and a colour coded icon."
+    },
+    {
+      "start": 74.0,
+      "end": 82.0,
+      "text": "Um, notifications go out at seven in the evening, the night before collection."
+    },
+    {
+      "start": 82.0,
+      "end": 90.5,
+      "text": "You know, there is no account, no tracking, and no ads. It is, basically, a calendar that cares."
+    },
+    {
+      "start": 90.5,
+      "end": 99.0,
+      "text": "So, the tech is boring on purpose: one scraper, one database, and push notifications."
+    },
+    {
+      "start": 99.0,
+      "end": 108.0,
+      "text": "We tested it with, like, twelve houses on one street for three weeks, and, um, nobody missed a bin."
+    },
+    {
+      "start": 108.0,
+      "end": 116.0,
+      "text": "Next we want to cover the whole city and add recycling reminders for, uh, tricky items."
+    },
+    {
+      "start": 116.0,
+      "end": 124.5,
+      "text": "So what do we need? Basically, feedback from more streets and a second council to pilot with."
+    },
+    {
+      "start": 124.5,
+      "end": 133.0,
+      "text": "If you know, like, anyone at a council who hates missed bins as much as we do, talk to us after."
+    },
+    {
+      "start": 133.0,
+      "end": 141.0,
+      "text": "BinDay is free for residents, and, um, we charge councils a small fee per postcode."
+    },
+    {
+      "start": 141.0,
+      "end": 150.0,
+      "text": "So, to wrap up: you know, bins are boring, but missing them is worse."
+    },
+    {
+      "start": 150.0,
+      "end": 160.0,
+      "text": "BinDay makes sure, like, the right bin is on the kerb at the right time, every single week."
+    },
+    {
+      "start": 160.0,
+      "end": 170.5,
+      "text": "Thank you so much. I am, uh, happy to take questions and show you the live demo."
+    },
+    {
+      "start": 170.5,
+      "end": 178.0,
+      "text": "Um, yeah. Thanks again, everyone."
+    }
+  ],
+  "sample": true
+}
