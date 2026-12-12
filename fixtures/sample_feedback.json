@@ -1,0 +1,123 @@
+{
+  "sample": true,
+  "_note": "Illustrative fixture, not output from the analyzer.",
+  "duration_seconds": 178.0,
+  "word_count": 341,
+  "pace_wpm": 114.9,
+  "fillers": [
+    {
+      "word": "um",
+      "count": 7,
+      "timestamps": [
+        2.5,
+        8.2,
+        38.0,
+        78.0,
+        103.5,
+        137.0,
+        174.2
+      ]
+    },
+    {
+      "word": "uh",
+      "count": 4,
+      "timestamps": [
+        14.8,
+        54.2,
+        112.0,
+        165.2
+      ]
+    },
+    {
+      "word": "like",
+      "count": 6,
+      "timestamps": [
+        8.2,
+        30.2,
+        70.2,
+        103.5,
+        128.8,
+        155.0
+      ]
+    },
+    {
+      "word": "you know",
+      "count": 5,
+      "timestamps": [
+        14.8,
+        46.2,
+        86.2,
+        128.8,
+        145.5
+      ]
+    },
+    {
+      "word": "basically",
+      "count": 4,
+      "timestamps": [
+        22.2,
+        62.2,
+        86.2,
+        120.2
+      ]
+    },
+    {
+      "word": "so",
+      "count": 7,
+      "timestamps": [
+        8.2,
+        38.0,
+        62.2,
+        94.8,
+        120.2,
+        145.5,
+        165.2
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "hook",
+      "start": 0.0,
+      "end": 18.0,
+      "status": "ok"
+    },
+    {
+      "name": "problem",
+      "start": 34.0,
+      "end": 58.0,
+      "status": "ok"
+    },
+    {
+      "name": "solution",
+      "start": 58.0,
+      "end": 99.0,
+      "status": "too_long"
+    },
+    {
+      "name": "evidence",
+      "start": 99.0,
+      "end": 116.0,
+      "status": "too_short"
+    },
+    {
+      "name": "ask",
+      "start": 116.0,
+      "end": 133.0,
+      "status": "ok"
+    },
+    {
+      "name": "close",
+      "start": 141.0,
+      "end": 178.0,
+      "status": "too_long"
+    }
+  ],
+  "notes": [
+    "Try replacing an extra filler word with a short pause.",
+    "The example solution section lasts 41 seconds. Try a shorter explanation.",
+    "The example evidence section lasts 17 seconds. Leave time for one clear result.",
+    "Try ending on the one-line summary.",
+    "Overall pace in this fixture is about 115 words per minute."
+  ]
+}
