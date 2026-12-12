@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validateDeck,eligible,choose,summary,sheet} from '../report/deck-logic.mjs';
+const a={question:'What changed?',cue:'Time saved',topic:'Evidence',difficulty:2,seconds:45};
+const b={question:'Why now?',cue:'It fits',topic:'Problem',difficulty:1,seconds:60};
+test('deck validates metadata and rejects duplicate normalized questions',()=>{assert.deepEqual(validateDeck({version:1,cards:[a]}).cards,[a]);assert.throws(()=>validateDeck({version:1,cards:[a,{...a,question:' WHAT CHANGED? '}]}));assert.throws(()=>validateDeck({version:1,cards:[{...a,seconds:301}]}));});
+test('topic and difficulty can be combined',()=>{assert.deepEqual(eligible([a,b],'Evidence',2),[0]);assert.deepEqual(eligible([a,b],'Evidence',1),[]);});
+test('question draw runs without replacement and avoids an immediate repeat',()=>{const first=choose([0,1],[],null,()=>0);assert.equal(first.index,0);const second=choose([0,1],first.used,first.index,()=>0);assert.equal(second.index,1);assert.equal(choose([0,1],second.used,second.index,()=>.5).index,0);assert.equal(choose([],[],null).index,null);});
+test('stats separate timing from speaker ratings',()=>{const res=summary([{topic:'Evidence',used:20,target:45,selfRating:'revisit'},{topic:'Evidence',used:60,target:45,selfRating:''}]);assert.equal(res.onTime,1);assert.deepEqual(res.topics.Evidence,{count:2,over:1,rated:1,needsWork:1});});
+test('questions-only export excludes cues',()=>{assert.doesNotMatch(sheet([a]),/Time saved/);assert.match(sheet([a],true),/Cue: Time saved/);});
