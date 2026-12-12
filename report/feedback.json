@@ -1,0 +1,127 @@
+{
+  "duration_seconds": 178.0,
+  "word_count": 341,
+  "pace_wpm": 114.9,
+  "fillers": [
+    {
+      "word": "you know",
+      "count": 5,
+      "timestamps": [
+        11.5,
+        44.7,
+        82.0,
+        124.8,
+        143.1
+      ]
+    },
+    {
+      "word": "um",
+      "count": 7,
+      "timestamps": [
+        1.2,
+        8.6,
+        34.0,
+        74.0,
+        105.8,
+        136.4,
+        170.5
+      ]
+    },
+    {
+      "word": "uh",
+      "count": 4,
+      "timestamps": [
+        15.0,
+        51.0,
+        114.4,
+        163.3
+      ]
+    },
+    {
+      "word": "like",
+      "count": 6,
+      "timestamps": [
+        5.3,
+        29.2,
+        67.6,
+        100.7,
+        125.7,
+        152.1
+      ]
+    },
+    {
+      "word": "basically",
+      "count": 4,
+      "timestamps": [
+        19.2,
+        60.2,
+        87.6,
+        117.8
+      ]
+    },
+    {
+      "word": "so",
+      "count": 7,
+      "timestamps": [
+        5.0,
+        34.4,
+        58.0,
+        90.5,
+        116.0,
+        141.0,
+        161.3
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "name": "hook",
+      "start": 0.0,
+      "end": 5.0,
+      "status": "ok"
+    },
+    {
+      "name": "problem",
+      "start": 5.0,
+      "end": 108.0,
+      "status": "too_long"
+    },
+    {
+      "name": "solution",
+      "start": 58.0,
+      "end": 99.0,
+      "status": "too_long"
+    },
+    {
+      "name": "evidence",
+      "start": 42.0,
+      "end": 50.5,
+      "status": "too_short"
+    },
+    {
+      "name": "ask",
+      "start": 116.0,
+      "end": 133.0,
+      "status": "ok"
+    },
+    {
+      "name": "close",
+      "start": 141.0,
+      "end": 178.0,
+      "status": "too_long"
+    }
+  ],
+  "notes": [
+    "Overall pace is about 115 words per minute.",
+    "Pace is below the usual 120-160 words per minute comfort range; consider tightening the script.",
+    "Counted 33 filler-word uses, most often \"um\" (7). Counts for common words like \"like\" and \"so\" include ordinary uses, so treat them as an upper bound.",
+    "Try replacing an extra filler word with a short pause.",
+    "The problem section runs about 103 seconds; consider trimming it.",
+    "The solution section runs about 41 seconds; consider trimming it.",
+    "The evidence section runs about 8 seconds; it may deserve more time.",
+    "The close section runs about 37 seconds; consider trimming it.",
+    "Section boundaries come from keyword matching and are estimates, not facts."
+  ],
+  "sample": false,
+  "sample_input": true
+}
