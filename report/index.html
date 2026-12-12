@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitch Coach - Report</title>
+<style>
+  :root { --bg:#0f1115; --card:#181c24; --ink:#e8eaf0; --mut:#9aa3b2; --acc:#7c6cff;
+          --ok:#3ecf8e; --warn:#f5b942; --bad:#ff6b6b; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:15px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #inputs { padding-bottom:4px; }
+  #inputs .panel:not([open]) { padding:10px 16px; }
+  header { padding:28px 20px 8px; max-width:820px; margin:0 auto; }
+  h1 { margin:0; font-size:24px; }
+  .sub { color:var(--mut); margin:4px 0 0; }
+  main, #inputs { max-width:820px; margin:0 auto; padding:16px 20px 48px; }
+  .badge { display:inline-block; background:var(--warn); color:#111; font-size:12px;
+           font-weight:600; border-radius:6px; padding:2px 8px; margin-left:8px;
+           vertical-align:middle; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+           gap:12px; margin:16px 0 8px; }
+  .card { background:var(--card); border-radius:12px; padding:14px 16px; }
+  .card .num { font-size:26px; font-weight:700; }
+  .card .lbl { color:var(--mut); font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+  section { margin-top:28px; }
+  h2 { font-size:17px; margin:0 0 10px; }
+  .bar { display:grid; gap:4px; background:var(--card); padding:5px 0; border-radius:8px; }
+  .track { height:9px; position:relative; }
+  .track span { position:absolute; height:9px; border-radius:4px; }
+  .times { overflow-wrap:anywhere; }
+  #feedbackError, #transcriptError { color:#ff9a9a; }
+  .legend { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; font-size:13px; color:var(--mut); }
+  .legend b { color:var(--ink); font-weight:600; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border-radius:12px; overflow:hidden; }
+  th, td { text-align:left; padding:9px 14px; font-size:14px; }
+  th { color:var(--mut); font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+  tr + tr td { border-top:1px solid #232836; }
+  td.times { color:var(--mut); font-size:13px; }
+  ul.notes { margin:0; padding-left:20px; }
+  ul.notes li { margin:6px 0; }
+  .seg { background:var(--card); border-radius:10px; padding:10px 14px; margin:8px 0; }
+  .seg time { color:#a69bff; font-variant-numeric:tabular-nums; font-size:13px; margin-right:10px; }
+  mark { background:rgba(245,185,66,.35); color:var(--ink); border-radius:3px; padding:0 2px; }
+  #inputs .panel { background:var(--card); border-radius:12px; padding:22px; margin-top:16px; }
+  input[type=file] { display:block; margin:10px 0; color:var(--mut); }
+  code { background:#232836; border-radius:4px; padding:1px 5px; font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pitch Coach<span id="sampleBadge" class="badge" hidden>sample data</span><span id="inputBadge" class="badge" hidden>fictional sample transcript, real analysis</span></h1>
+  <p class="sub">Practice-pitch feedback report · <a href="studio.html" style="color:#b8adff">Open practice studio</a></p>
+</header>
+
+<div id="inputs">
+  <details class="panel" open>
+    <summary>Open report files</summary>
+    <p id="loadState" class="sub" aria-live="polite">Looking for a bundled report…</p>
+    <label>Feedback JSON <input type="file" id="fbFile" accept=".json,application/json"></label>
+    <p id="feedbackError" role="alert" hidden></p>
+    <label>Transcript JSON (optional) <input type="file" id="trFile" accept=".json,application/json"></label>
+    <p id="transcriptError" role="alert" hidden></p>
+  </details>
+</div>
+
+<main id="report" hidden>
+  <div class="cards">
+    <div class="card"><div class="num" id="cDur"></div><div class="lbl">length</div></div>
+    <div class="card"><div class="num" id="cWpm"></div><div class="lbl">words / min</div></div>
+    <div class="card"><div class="num" id="cWords"></div><div class="lbl">words</div></div>
+    <div class="card"><div class="num" id="cFill"></div><div class="lbl">filler words</div></div>
+  </div>
+
+  <section><h2>Structure</h2><p class="sub">Section positions in the recording. Each row has its own track so overlaps stay visible.</p>
+    <div class="bar" id="secBar" aria-hidden="true"></div>
+    <div class="legend" id="secLegend"></div>
+  </section>
+
+  <section><h2>Filler words</h2>
+    <table><thead><tr><th>word</th><th>count</th><th>where</th></tr></thead>
+    <tbody id="fillerRows"></tbody></table>
+  </section>
+
+  <section><h2>Feedback</h2><ul class="notes" id="noteList"></ul></section>
+
+  <section id="trWrap" hidden><h2>Transcript</h2><div id="trBody"></div></section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = s => { s = Math.round(s); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
+const COLORS = new Map(Object.entries({ok:"#3ecf8e", too_short:"#f5b942", too_long:"#ff9f6b", missing:"#ff6b6b"}));
+const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const number = v => Number.isFinite(v) && v >= 0 && v <= Number.MAX_SAFE_INTEGER;
+const range = (v, seconds) => object(v) && number(v.start) && number(v.end) && v.start <= v.end && v.end <= seconds;
+const node = (tag, text) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; return n; };
+const state = { feedback: null, transcript: null, mode: { feedback: 0, transcript: 0 } };
+
+function valid(kind, data) {
+  if (!object(data) || !number(data.duration_seconds)) throw Error('Expected a JSON object with a finite recording duration.');
+  const dt = data.duration_seconds;
+  if (kind === 'transcript') {
+    if (!Array.isArray(data.segments) || !data.segments.every(s => range(s, dt) && typeof s.text === 'string')) throw Error('Transcript segments need text and valid recording times.');
+  } else {
+    if (!Number.isSafeInteger(data.word_count) || data.word_count < 0 || !number(data.pace_wpm)) throw Error('Feedback needs a valid word count and pace.');
+    if (data.sample !== undefined && typeof data.sample !== 'boolean') throw Error('The sample flag must be true or false.');
+    if (!Array.isArray(data.notes) || !data.notes.every(n => typeof n === 'string')) throw Error('Feedback notes must be a list of text strings.');
+    if (!Array.isArray(data.sections) || !data.sections.every(s => range(s, dt) && typeof s.name === 'string' && COLORS.has(s.status))) throw Error('Feedback sections need a name, valid times and a status.');
+    if (!Array.isArray(data.fillers) || !data.fillers.every(f => object(f) && typeof f.word === 'string' && Array.isArray(f.timestamps) && f.count === f.timestamps.length && f.timestamps.every(t => number(t) && t <= dt))) throw Error('Filler counts and times do not match the recording.');
+  }
+  return data;
+}
+
+function error(kind, message = '') {
+  const el = $(kind + 'Error');
+  el.textContent = message;
+  el.hidden = !message;
+}
+
+function render() {
+  const fb = state.feedback;
+  const tr = state.transcript;
+  $('report').hidden = !fb;
+  $('sampleBadge').hidden = !fb?.sample;
+  $('inputBadge').hidden = !fb?.sample_input;
+  $('trWrap').hidden = true;
+  $('trBody').replaceChildren();
+  if (!fb) return;
+  $('cDur').textContent = fmt(fb.duration_seconds);
+  $('cWpm').textContent = Math.round(fb.pace_wpm);
+  $('cWords').textContent = fb.word_count;
+  $('cFill').textContent = fb.fillers.reduce((n, f) => n + f.count, 0);
+  const span = fb.duration_seconds || 1;
+  $('secBar').replaceChildren(...fb.sections.filter(s => s.status !== 'missing').map(s => {
+    const track = node('div');
+    track.className = 'track';
+    const block = node('span');
+    block.style.left = s.start / span * 100 + '%';
+    block.style.width = (s.end - s.start) / span * 100 + '%';
+    block.style.background = COLORS.get(s.status);
+    track.append(block);
+    return track;
+  }));
+  $('secLegend').replaceChildren(...fb.sections.map(s => {
+    const line = node('span');
+    const dot = node('span');
+    dot.className = 'dot';
+    dot.style.background = COLORS.get(s.status);
+    line.append(dot, node('b', s.name), ' ' + s.status.replace('_', ' ') + (s.status === 'missing' ? '' : ` · ${fmt(s.start)} to ${fmt(s.end)}`));
+    return line;
+  }));
+  $('fillerRows').replaceChildren(...[...fb.fillers].sort((a,b) => b.count - a.count).map(f => {
+    const row = node('tr');
+    const times = node('td', f.timestamps.map(fmt).join(', '));
+    times.className = 'times';
+    row.append(node('td', f.word), node('td', f.count), times);
+    return row;
+  }));
+  $('noteList').replaceChildren(...fb.notes.map(n => node('li', n)));
+  if (!tr) return;
+  if (Math.abs(fb.duration_seconds - tr.duration_seconds) > 0.01) {
+    error('transcript', 'This transcript has a different duration from the feedback. Choose the matching file.');
+    return;
+  }
+  $('trWrap').hidden = false;
+  const transcript = document.createDocumentFragment();
+  for (const seg of tr.segments) {
+    const line = node('div');
+    line.className = 'seg';
+    line.append(node('time', fmt(seg.start)), seg.text);
+    transcript.append(line);
+  }
+  $('trBody').append(transcript);
+}
+
+async function choose(kind, picker) {
+  const version = ++state.mode[kind];
+  const file = picker.files[0];
+  picker.value = '';
+  if (!file) return;
+  try {
+    const parsed = valid(kind, JSON.parse((await file.text()).replace(/^\uFEFF/, '')));
+    if (version !== state.mode[kind]) return;
+    state[kind] = parsed;
+    error(kind);
+    if (kind === 'feedback') {
+      $('loadState').textContent = 'Feedback loaded. You can replace either file.';
+      if (state.transcript) error('transcript');
+    }
+    render();
+  } catch (e) {
+    if (version !== state.mode[kind]) return;
+    error(kind, `Could not open ${kind}: ${e.message}`);
+  }
+}
+
+async function fetchReport(kind) {
+  const res = await fetch(kind + '.json', {cache: 'no-store'});
+  if (!res.ok) throw Error('No bundled ' + kind);
+  return valid(kind, await res.json());
+}
+
+async function boot() {
+  $('fbFile').addEventListener('change', e => choose('feedback', e.target));
+  $('trFile').addEventListener('change', e => choose('transcript', e.target));
+  if (location.protocol === 'file:') {
+    $('loadState').textContent = 'Choose feedback.json and, if available, its matching transcript.json.';
+    return;
+  }
+  const [fb, tr] = await Promise.allSettled([fetchReport('feedback'), fetchReport('transcript')]);
+  if (!state.mode.feedback && fb.status === 'fulfilled') {
+    state.feedback = fb.value;
+    $('inputs').querySelector('details').open = Boolean(state.mode.transcript);
+    $('loadState').textContent = 'Bundled feedback loaded. You can replace either file.';
+    const bundledPair = Boolean(fb.value.sample) === (tr.value.sample === true);
+    const labeledFictionalInput = fb.value.sample_input === true && tr.value.sample === true;
+    if (!state.mode.transcript && tr.status === 'fulfilled' && (bundledPair || labeledFictionalInput)) state.transcript = tr.value;
+    render();
+  } else if (!state.mode.feedback) {
+    $('loadState').textContent = 'No usable bundled feedback. Choose feedback.json to continue.';
+  }
+}
+boot();
+</script>
+</body>
+</html>
