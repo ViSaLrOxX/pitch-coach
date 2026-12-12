@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {difference,searchLines,repeatedPhrases,readPlan,claimCards,redactedCopy,speakerHandoffs,hesitationDrill,panelFeedback} from '../report/workbench-logic.mjs';
+test('line comparison identifies replacements and preserves duplicate occurrences',()=>{assert.deepEqual(difference('one\ntwo\none','one\nnew\none').map(x=>[x.kind,x.text]),[['same','one'],['removed','two'],['added','new'],['same','one']]);assert.throws(()=>difference('a\n'.repeat(301),''));});
+test('literal search keeps original line numbers',()=>assert.deepEqual(searchLines('\n One [X]\nTwo [x]','[x]').map(x=>x.line),[2,3]));
+test('repeat count ignores overlapping occurrences',()=>assert.deepEqual(repeatedPhrases('a a a a a a'),[{phrase:'a a a',count:2}]));
+test('reading plan preserves paragraph timing scale',()=>{assert.deepEqual(readPlan('one two\r\n\r\nthree',60).map(x=>[x.begin,x.end]),[[0,2],[2,3]]);assert.throws(()=>readPlan('one',0));});
+test('numbers are only extracted with their local text',()=>assert.deepEqual(claimCards('Empty sentence. Our test took 4 days!\n No estimate.'),['Our test took 4 days!']));
+test('copy masking keeps unchecked types and replaces literal phrases',()=>{const src='a+b@sample.com https://example.com A+B';assert.equal(redactedCopy(src,{email:true,words:'A+B'}),'[email removed] https://example.com [text removed]');assert.equal(redactedCopy(src,{link:true}),'a+b@sample.com [link removed] A+B');});
+test('handoffs require a speaker label and cue',()=>assert.deepEqual(speakerHandoffs('Plain text\nTaylor: Take over\nhttps://example.com'),[{line:2,speaker:'Taylor',cue:'Take over'}]));
+test('word drill matches whole words only',()=>assert.deepEqual(hesitationDrill('likely like really','like'),[{word:'like',position:2,context:'likely like really'}]));
+test('audience notes use only supplied fields',()=>assert.equal(panelFeedback({clear:' Nice start ',question:'Why now?'}),'Clear\nNice start\n\nQuestion\nWhy now?'));
