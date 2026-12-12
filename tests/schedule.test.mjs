@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cleanSession,order,total,overlaps,ics,readSchedule} from '../report/schedule-logic.mjs';
+const a={id:'practice-1',kind:'Timed pitch',date:'2026-12-12',time:'10:05',minutes:20,goal:'Ask, demo; next\nline',status:'planned'};
+const b={...a,id:'practice-2',time:'10:15',goal:'Feedback'};
+test('schedule validates calendar dates and same-day boundary',()=>{assert.deepEqual(cleanSession(a),a);assert.throws(()=>cleanSession({...a,date:'2026-02-30'}));assert.throws(()=>cleanSession({...a,time:'23:50'}));});
+test('local overlaps ignore completed rehearsal and touching boundaries',()=>{assert.deepEqual([...overlaps([a,b])],['practice-1','practice-2']);assert.equal(overlaps([a,{...b,status:'done'}]).size,0);assert.equal(overlaps([a,{...b,time:'10:25'}]).size,0);});
+test('order and totals keep planned and done distinct',()=>{assert.deepEqual(order([b,a]).map(s=>s.id),[a.id,b.id]);assert.equal(total([a,{...b,status:'done'}]).done.minutes,20);});
+test('ICS writes local times, escapes text, folds unicode and omits done slots',()=>{const out=ics([{...a,goal:a.goal+'🙂'.repeat(100)},{...b,status:'done'}],new Date('2026-12-12T13:00:00Z'));assert.match(out,/DTSTAMP:20261212T130000Z/);assert.match(out,/DTSTART:20261212T100500\r\n/);assert.match(out,/DESCRIPTION:Ask\\, demo\\; next\\nline/);assert.doesNotMatch(out,/practice-2/);assert.ok(out.split('\r\n').every(line=>Buffer.byteLength(line)<=75));});
+test('schedule restore rejects duplicate keys',()=>assert.throws(()=>readSchedule({version:1,sessions:[a,a]})));
